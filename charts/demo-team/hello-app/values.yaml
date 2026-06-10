@@ -1,13 +1,13 @@
 replicaCount: 1
 
 image:
-  repository: nginx
+  repository: nginx/nginx-unprivileged
   pullPolicy: IfNotPresent
   tag: "latest"
 
 service:
   type: ClusterIP
-  port: 80
-  targetPort: 80
+  port: 8080
+  targetPort: 8080
 
 resources: {}
