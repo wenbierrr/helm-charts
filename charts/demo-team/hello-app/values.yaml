@@ -1,7 +1,7 @@
 replicaCount: 1
 
 image:
-  repository: nginx/nginx-unprivileged
+  repository: nginxinc/nginx-unprivileged
   pullPolicy: IfNotPresent
   tag: "latest"
 
