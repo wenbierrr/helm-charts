@@ -1,0 +1,9 @@
+apiVersion: v2
+name: notify-api
+description: Notification API service. Delivers transactional email and push messages.
+type: application
+version: 0.1.0
+appVersion: "1.0"
+keywords:
+  - notifications
+  - api

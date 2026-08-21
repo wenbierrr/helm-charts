@@ -1,0 +1,9 @@
+apiVersion: v2
+name: ledger-api
+description: Ledger API service, with a pre-release configuration preflight check.
+type: application
+version: 0.1.0
+appVersion: "1.0"
+keywords:
+  - ledger
+  - api

@@ -1,0 +1,50 @@
+image:
+  repository: nginxinc/nginx-unprivileged
+  tag: "1.27-alpine"
+
+preflightImage:
+  repository: busybox
+  tag: "1.36"
+
+replicaCount: 1
+appPort: 8080
+
+service:
+  port: 80
+
+# Runtime configuration. Every key here is environment-specific and has no
+# sensible default, so the chart ships them empty and each cluster overlay
+# supplies its own. The preflight check refuses the release if any is unset.
+config:
+  databaseUrl: ""
+  databasePoolSize: ""
+  messagingBrokerUrl: ""
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 32Mi
+  limits:
+    cpu: 100m
+    memory: 64Mi
+
+securityContext:
+  runAsNonRoot: true
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  capabilities:
+    drop: ["ALL"]
+  seccompProfile:
+    type: RuntimeDefault
+
+# NOTE: on a PLAIN (non-OpenShift) cluster, busybox defaults to root and
+# runAsNonRoot will block the preflight job — uncomment runAsUser below.
+preflightSecurityContext:
+  runAsNonRoot: true
+  # runAsUser: 1000          # <- uncomment on non-OpenShift clusters
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+  seccompProfile:
+    type: RuntimeDefault

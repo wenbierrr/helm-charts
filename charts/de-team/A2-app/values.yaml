@@ -1,0 +1,46 @@
+# Non-root-by-default nginx (listens on 8080). Runs under OpenShift
+# restricted-v2 and on plain clusters without a runAsUser override.
+image:
+  repository: nginxinc/nginx-unprivileged
+  tag: "1.27-alpine"
+
+appPort: 8080
+
+jobImage:
+  repository: busybox
+  tag: "1.36"
+
+# Seconds each one-shot job spends doing its work before exiting.
+jobRuntimeSeconds: 10
+
+migrationJob:
+  # Clean up the completed migration job automatically so finished jobs don't
+  # pile up in the namespace.
+  ttlSecondsAfterFinished: 30
+
+seedJob:
+  enabled: true
+
+# securityContext defaults satisfy OpenShift's restricted-v2 SCC.
+# NOTE: on a PLAIN (non-OpenShift) cluster, busybox defaults to root and
+# runAsNonRoot will block the jobs — uncomment runAsUser below in that case.
+jobSecurityContext:
+  runAsNonRoot: true
+  # runAsUser: 1000          # <- uncomment on non-OpenShift clusters
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+  seccompProfile:
+    type: RuntimeDefault
+
+# readOnlyRootFilesystem is false because nginx needs a writable /tmp and
+# /var/cache/nginx.
+securityContext:
+  runAsNonRoot: true
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  capabilities:
+    drop: ["ALL"]
+  seccompProfile:
+    type: RuntimeDefault

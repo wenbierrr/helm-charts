@@ -1,0 +1,52 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ledger-api-preflight
+  labels:
+    app.kubernetes.io/name: ledger-api
+    app.kubernetes.io/component: preflight
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ledger-api
+        app.kubernetes.io/component: preflight
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: preflight
+          image: "{{ .Values.preflightImage.repository }}:{{ .Values.preflightImage.tag }}"
+          env:
+            - name: DATABASE_URL
+              value: {{ .Values.config.databaseUrl | quote }}
+            - name: DATABASE_POOL_SIZE
+              value: {{ .Values.config.databasePoolSize | quote }}
+            - name: MESSAGING_BROKER_URL
+              value: {{ .Values.config.messagingBrokerUrl | quote }}
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              echo "preflight: validating runtime configuration for ledger-api"
+              missing=""
+              [ -n "$DATABASE_URL" ]         || missing="$missing database.url"
+              [ -n "$DATABASE_POOL_SIZE" ]   || missing="$missing database.pool.size"
+              [ -n "$MESSAGING_BROKER_URL" ] || missing="$missing messaging.broker.url"
+              if [ -n "$missing" ]; then
+                echo "FATAL: required configuration key(s) missing or empty:$missing"
+                echo "preflight: refusing to proceed - schema migration would run against an undefined datasource"
+                exit 1
+              fi
+              echo "preflight: configuration valid"
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 50m
+              memory: 32Mi
+          securityContext:
+            {{- toYaml .Values.preflightSecurityContext | nindent 12 }}
